@@ -1,5 +1,214 @@
+# คู่มือ Flutter Widgets ที่ควรรู้
+
 ## พื้นฐาน Flutter Widgets
 Flutter เป็นเฟรมเวิร์กที่ใช้ widget เป็นหัวใจสำคัญในการสร้าง UI โดย widget คือองค์ประกอบพื้นฐานทุกอย่างที่คุณเห็นในแอปพลิเคชัน
+
+## Widget Composition
+Widget Composition คือแนวคิดสำคัญใน Flutter ที่เกี่ยวกับการรวม widget หลายๆ ตัวเข้าด้วยกันเพื่อสร้าง UI ที่ซับซ้อน โดยมีหลักการสำคัญดังนี้:
+
+### หลักการพื้นฐานของ Widget Composition
+
+1. **การซ้อนกันเป็นชั้น (Nesting)**: Widget ใน Flutter สามารถซ้อนกันได้หลายชั้น โดย widget แม่ (parent) จะประกอบด้วย widget ลูก (children) หนึ่งตัวหรือมากกว่า
+
+```dart
+Container(
+  // Parent widget
+  child: Column(
+    // Child widget ที่เป็น parent ของ widget อื่นๆ อีกที
+    children: [
+      Text('ข้อความที่ 1'),  // Child widget
+      Text('ข้อความที่ 2'),  // Child widget
+      Row(
+        // Child widget ที่เป็น parent อีกตัว
+        children: [
+          Icon(Icons.star),  // Child widget
+          Text('5.0'),       // Child widget
+        ],
+      ),
+    ],
+  ),
+)
+```
+
+2. **การห่อหุ้ม (Wrapping)**: การห่อหุ้ม widget ด้วย widget อื่นเพื่อเพิ่มความสามารถหรือปรับแต่ง UI
+
+```dart
+// การห่อหุ้ม Text ด้วย widget หลายชั้นเพื่อเพิ่มคุณสมบัติ
+Padding(
+  padding: EdgeInsets.all(8.0),
+  child: Container(
+    decoration: BoxDecoration(
+      color: Colors.blue.withOpacity(0.1),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    padding: EdgeInsets.all(16.0),
+    child: Text(
+      'ข้อความที่มีการตกแต่ง',
+      style: TextStyle(fontSize: 18),
+    ),
+  ),
+)
+```
+
+3. **การสร้าง Custom Widget**: การรวม widget ที่ใช้บ่อยเป็น widget ใหม่เพื่อนำกลับมาใช้ซ้ำได้
+
+```dart
+// สร้าง Custom Widget จากการรวม widget พื้นฐาน
+class ProfileCard extends StatelessWidget {
+  final String name;
+  final String role;
+  final String imageUrl;
+
+  const ProfileCard({
+    Key? key,
+    required this.name,
+    required this.role,
+    required this.imageUrl,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    // ประกอบ widget หลายตัวเข้าด้วยกัน
+    return Card(
+      elevation: 4,
+      child: Padding(
+        padding: EdgeInsets.all(16),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 30,
+              backgroundImage: NetworkImage(imageUrl),
+            ),
+            SizedBox(width: 16),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  role,
+                  style: TextStyle(fontSize: 14, color: Colors.grey),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
+
+### ประโยชน์ของ Widget Composition
+
+1. **ความโปร่งใส (Transparency)**: แต่ละ widget ทำหน้าที่เฉพาะตัว ทำให้เข้าใจง่ายว่า widget แต่ละตัวมีหน้าที่อะไร
+2. **การนำกลับมาใช้ใหม่ (Reusability)**: สามารถนำ widget ไปใช้ซ้ำในหลายๆ ส่วนของแอปพลิเคชัน
+3. **การบำรุงรักษา (Maintainability)**: แก้ไขหรือปรับปรุง widget แต่ละตัวได้ง่ายโดยไม่กระทบส่วนอื่น
+4. **การทดสอบ (Testability)**: สามารถทดสอบ widget แต่ละตัวแยกจากกันได้
+
+### แนวทางปฏิบัติที่ดีสำหรับ Widget Composition
+
+1. **แยก widget ให้มีขนาดเล็ก**: แต่ละ widget ควรทำหน้าที่เฉพาะอย่าง ไม่ควรทำงานหลายอย่างในแต่ละ widget เดียว
+2. **สร้าง widget ใหม่เมื่อมีการใช้ซ้ำ**: หากมีโค้ดที่ใช้ซ้ำหลายที่ ควรแยกเป็น widget ใหม่
+3. **ใช้ const constructor**: เพื่อเพิ่มประสิทธิภาพในการสร้าง widget ที่ไม่มีการเปลี่ยนแปลง
+4. **แยก UI และตรรกะ**: widget ที่เกี่ยวกับ UI ควรแยกจาก widget ที่จัดการกับตรรกะหรือสถานะ
+
+### ตัวอย่างการใช้ Widget Composition ในการสร้าง UI ที่ซับซ้อน
+
+```dart
+class ProductListItem extends StatelessWidget {
+  final String title;
+  final String description;
+  final double price;
+  final String imageUrl;
+  final VoidCallback onAddToCart;
+
+  const ProductListItem({
+    Key? key,
+    required this.title,
+    required this.description,
+    required this.price,
+    required this.imageUrl,
+    required this.onAddToCart,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      child: Padding(
+        padding: EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ส่วนรูปภาพสินค้า
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.network(
+                imageUrl,
+                width: 100,
+                height: 100,
+                fit: BoxFit.cover,
+              ),
+            ),
+            SizedBox(width: 16),
+            // ส่วนรายละเอียดสินค้า
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 14),
+                  ),
+                  SizedBox(height: 8),
+                  // ส่วนราคาและปุ่มเพิ่มสินค้า
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '฿${price.toStringAsFixed(2)}',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.green,
+                        ),
+                      ),
+                      ElevatedButton.icon(
+                        onPressed: onAddToCart,
+                        icon: Icon(Icons.add_shopping_cart, size: 18),
+                        label: Text('เพิ่มลงตะกร้า'),
+                        style: ElevatedButton.styleFrom(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
 
 ## Widget พื้นฐาน
 
@@ -320,3 +529,8 @@ class CustomCard extends StatelessWidget {
   }
 }
 ```
+
+## สรุป
+การเข้าใจและใช้ widget เหล่านี้อย่างเหมาะสมจะช่วยให้คุณสามารถสร้าง UI ที่ซับซ้อนและมีประสิทธิภาพใน Flutter ได้ แนะนำให้ศึกษาเพิ่มเติมจากเอกสารอ้างอิงของ Flutter เพื่อรายละเอียดเพิ่มเติมของแต่ละ widget และวิธีการใช้งานที่เหมาะสม
+
+Widget Composition เป็นแนวคิดสำคัญที่ช่วยให้คุณสามารถออกแบบและสร้าง UI ที่ซับซ้อนได้อย่างเป็นระเบียบและมีประสิทธิภาพ การแบ่ง UI ออกเป็นส่วนย่อยๆ และนำกลับมาประกอบกันใหม่เป็นวิธีที่ Flutter ใช้ในการสร้าง UI ที่มีความยืดหยุ่นและบำรุงรักษาได้ง่าย
